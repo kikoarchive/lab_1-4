@@ -246,7 +246,7 @@ def plot_fourier(name, samples, coefficients, unit, output_dir):
     figure.suptitle(f"{name} — пряме дискретне перетворення Фур'є")
 
     wave.plot(time, samples, color="tab:blue")
-    wave.set(title="A = f(t)", xlabel="Час t, с", ylabel=unit)
+    wave.set(title="A = f(t)", xlabel="Час, мс", ylabel=unit)
     wave.grid(alpha=0.3)
 
     spectrum.plot(k, np.abs(coefficients), color="tab:orange")
@@ -288,7 +288,7 @@ def main():
     test_samples = create_test_signal(test_file)
 
     signals = (
-        (work_name, work_samples, "од. відліку", False, work_dir),
+        (work_name, work_samples, "В", False, work_dir),
         (test_file.stem, test_samples, "В", True, test_dir),
     )
 
