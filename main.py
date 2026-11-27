@@ -191,18 +191,24 @@ def direct_dft(samples, count):
 
 def plot_filtering(name, samples, cutoff, unit, is_test, output_dir):
     time_ms = np.arange(N) * DT * 1000
-    time_limit = TIME_WINDOW_MS if is_test else N * DT * 1000
-    time_ticks = range(0, int(time_limit) + 1, TIME_TICK_MS)
+    full_time_limit = N * DT * 1000
+
+    if is_test:
+        time_limit = TIME_WINDOW_MS
+        time_ticks = range(0, int(time_limit) + 1, TIME_TICK_MS)
+    else:
+        time_limit = full_time_limit
+        time_ticks = range(0, int(time_limit) + 1, 50)
 
     figure, axes = plt.subplots(2, 2, figsize=(14, 9), layout="constrained")
     figure.suptitle(f"{name} — ФНЧ і ФВЧ, частота зрізу {cutoff:g} Гц")
 
     filters = (filter_first_order, filter_second_order)
+
     for order, filter_signal in enumerate(filters, start=1):
         low = filter_signal(samples, cutoff, highpass=False)
         high = filter_signal(samples, cutoff, highpass=True)
 
-        # Перший стовпець — ФНЧ, другий — ФВЧ.
         np.savetxt(
             output_dir / f"{name}.da{order}",
             np.column_stack((low, high)),
@@ -210,6 +216,7 @@ def plot_filtering(name, samples, cutoff, unit, is_test, output_dir):
         )
 
         low_axis, high_axis = axes[order - 1]
+
         for axis, values, label, color in (
             (low_axis, low, "ФНЧ", "tab:orange"),
             (high_axis, high, "ФВЧ", "tab:green"),
@@ -250,6 +257,7 @@ def plot_fourier(name, samples, coefficients, unit, output_dir):
         xlim=(0, N - 1),
     )
     spectrum.grid(alpha=0.3)
+    spectrum.set_xticks(range(0, N, 50))
 
     figure.savefig(output_dir / f"{name}_fourier.png", dpi=150)
 
